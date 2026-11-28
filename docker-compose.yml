@@ -1,0 +1,22 @@
+# PostgreSQL для проекта. Запуск: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    container_name: plant_monitoring_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-plant_monitoring}
+      POSTGRES_USER: ${DB_USER:-plant_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-plant_pass}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-plant_user} -d ${DB_NAME:-plant_monitoring}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
